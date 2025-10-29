@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 HappyHub – Birthday Reminder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow-x: hidden;
+    color: white;
+    background: linear-gradient(-45deg, #ff6ec4, #7873f5, #2ebf91, #ff9a9e);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+  }
+
+  @keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  header {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    font-size: 2.5em;
+    font-weight: bold;
+    border-bottom: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .birthday-box, .game-box, .upcoming-box, #notificationsBox {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    border-radius: 25px;
+    width: 85%;
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 40px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+    color: #fff;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+  }
+
+  .birthday-box:hover, .game-box:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  h2, h3 { margin: 10px 0; }
+  .cake { font-size: 3.5em; animation: bounce 1.5s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
+
+  footer { margin-top: 40px; font-size: 1em; color: rgba(255, 255, 255, 0.8); }
+
+  .balloon {
+    position: absolute;
+    bottom: -150px;
+    width: 50px;
+    height: 70px;
+    background: radial-gradient(circle at 30% 30%, #ff80bf, #ff1493);
+    border-radius: 50%;
+    cursor: pointer;
+    animation: float 10s linear infinite;
+    z-index: 10;
+  }
+
+  .golden {
+    background: radial-gradient(circle at 30% 30%, gold, orange);
+    box-shadow: 0 0 10px gold, 0 0 20px orange;
+  }
+
+  @keyframes float {
+    0% {transform: translateY(0) rotate(0deg);}
+    100% {transform: translateY(-110vh) rotate(360deg);}
+  }
+
+  .hidden { display: none; }
+
+  .progress-container {
+    width: 80%;
+    height: 20px;
+    background: rgba(255,255,255,0.2);
+    margin: 20px auto;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff4081, #ffcc00);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px #ff4081, 0 0 20px #ffcc00;
+  }
+
+  .glitter {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.9;
+    border-radius: 50%;
+    animation: glitterFall linear forwards;
+  }
+
+  @keyframes glitterFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  .hbd-btn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(45deg, #ff4081, #ffcc00);
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hbd-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #ffcc00, 0 0 40px #ff4081;
+  }
+
+  .reward-msg {
+    font-size: 1.2em;
+    margin-top: 10px;
+    color: #ffeb3b;
+    animation: flash 0.8s ease;
+  }
+
+  @keyframes flash {
+    0%,100% {opacity: 1;}
+    50% {opacity: 0.2;}
+  }
+</style>
+</head>
+<body>
+
+<audio autoplay loop>
+  <source src="canon.mp3" type="audio/mpeg">
+</audio>
+
+<header>🎉 HappyHub 4.0 🎂</header>
+
+<!-- Notifications toggle button -->
+<button id="toggleNotifications" class="hbd-btn">🔔 Show Notifications</button>
+
+<div class="birthday-box" id="birthdayBox">
+  <h2>Today's Birthdays</h2>
+  <p class="cake">🎂</p>
+  <p>Checking...</p>
+</div>
+
+<!-- Notifications Box -->
+<div id="notificationsBox">
+  <h2>🔔 Notifications</h2>
+  <div id="notificationsList">
+    <p>No new notifications</p>
+  </div>
+</div>
+
+<!-- Game Box -->
+<div class="game-box" id="gameBox">
+  <h2>🎈 Catch the Balloons!</h2>
+  <p>Click as many balloons as you can in <span id="timeLeft">15</span> seconds.</p>
+  <p>🎯 Score: <span id="score">0</span></p>
+  <p>💡 Score 8 or more to unlock upcoming birthdays!</p>
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div id="rewardMsg" class="reward-msg"></div>
+</div>
+
+<!-- Upcoming Birthdays -->
+<div class="upcoming-box hidden" id="upcomingBox">
+  <h2>📅 Upcoming Birthdays</h2>
+  <div id="upcomingList"></div>
+</div>
+
+<footer>Made with 💖 by Riviera High School</footer>
+
+<script>
+const students = [
+  { name: "Rwema Gisa", class: "S6 MCB", birthday: "2025-10-29" },
+  { name: "Chris Manzi", class: "S5 MCB", birthday: "2007-07-10" },
+  { name: "Aline Umutoni", class: "S3 PCB", birthday: "2009-10-28" }
+];
+
+const birthdayBox = document.getElementById("birthdayBox");
+const today = new Date();
+const month = String(today.getMonth()+1).padStart(2,'0');
+const day = String(today.getDate()).padStart(2,'0');
+const todayStr = `2000-${month}-${day}`;
+
+// Notifications system
+const notifications = [];
+const notificationsList = document.getElementById('notificationsList');
+const notificationsBox = document.getElementById('notificationsBox');
+const toggleBtn = document.getElementById('toggleNotifications');
+
+notificationsBox.classList.add('hidden'); // hidden by default
+
+toggleBtn.onclick = () => {
+  notificationsBox.classList.toggle('hidden');
+  toggleBtn.textContent = notificationsBox.classList.contains('hidden') 
+    ? "🔔 Show Notifications" 
+    : "🔔 Hide Notifications";
+};
+
+function addNotification(recipient, message){
+  notifications.push({ recipient, message, date: new Date().toLocaleTimeString() });
+  renderNotifications(recipient);
+}
+
+function renderNotifications(recipient){
+  const userNotes = notifications.filter(n => n.recipient === recipient);
+  if(userNotes.length === 0){
+    notificationsList.innerHTML = "<p>No new notifications</p>";
+  } else {
+    notificationsList.innerHTML = userNotes.map(n => `<p>${n.date} — ${n.message}</p>`).join('');
+  }
+}
+
+const birthdaysToday = students.filter(s => s.birthday.slice(5) === todayStr.slice(5));
+
+function createHBDButton(student){
+  const btn = document.createElement('button');
+  btn.className = 'hbd-btn';
+  btn.textContent = `Wish Happy Birthday to ${student.name} 🎉`;
+  btn.onclick = () => {
+    alert(`You wished ${student.name} a Happy Birthday! 🎂🎈`);
+    addNotification(student.name, `You received a birthday wish from Chris Manzi!`);
+    
+    // Disable button after one click
+    btn.disabled = true;
+    btn.style.opacity = 0.5;
+    btn.style.cursor = 'not-allowed';
+  };
+  birthdayBox.appendChild(btn);
+}
+
+if (birthdaysToday.length > 0) {
+  birthdayBox.innerHTML = "<h2>🎉 Today’s Birthdays 🎉</h2>";
+  birthdaysToday.forEach(s => {
+    birthdayBox.innerHTML += `<p class="cake">🎂</p><h3>${s.name}</h3><p>${s.class}</p>`;
+    createHBDButton(s);
+  });
+  startGlitter();
+} else {
+  birthdayBox.innerHTML = "<h2>No birthdays today 😅</h2><p>Play the game to see upcoming birthdays!</p>";
+}
+
+const gameBox = document.getElementById('gameBox');
+const upcomingBox = document.getElementById('upcomingBox');
+const upcomingList = document.getElementById('upcomingList');
+const progressBar = document.getElementById('progressBar');
+const rewardMsg = document.getElementById('rewardMsg');
+
+let score = 0;
+let time = 15;
+let balloonInterval;
+let timer;
+
+function createBalloon() {
+  const balloon = document.createElement('div');
+  balloon.classList.add('balloon');
+  const isGolden = Math.random() < 0.20;
+  if(isGolden) balloon.classList.add('golden');
+
+  balloon.style.left = Math.random()*90 + 'vw';
+  balloon.style.animationDuration = (5 + Math.random()*5) + 's';
+
+  balloon.onclick = () => {
+    let points = 1;
+    let bonusTime = 0;
+    let msg = "";
+
+    if(isGolden){
+      points = 2;
+      bonusTime = 3;
+      msg = "🎉 Golden Balloon! +2 pts & +3s!";
+    } else if(Math.random() < 0.2){
+      bonusTime = 2;
+      msg = "⏱ Time Boost +2s!";
+    }
+
+    score += points;
+    time += bonusTime;
+    document.getElementById('score').innerText = score;
+    document.getElementById('timeLeft').innerText = time;
+    progressBar.style.width = Math.min(score/8*100,100) + '%';
+
+    if(msg){
+      rewardMsg.textContent = msg;
+      setTimeout(()=>rewardMsg.textContent='',1000);
+    }
+
+    balloon.remove();
+  };
+
+  document.body.appendChild(balloon);
+  setTimeout(() => balloon.remove(), 10000);
+}
+
+function confettiBurst() {
+  for(let i=0;i<50;i++){
+    const c = document.createElement('div');
+    c.classList.add('glitter');
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 80%)`;
+    c.style.animationDuration = 2+Math.random()*2 + 's';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+function startGlitter(){
+  setInterval(confettiBurst, 500);
+}
+
+function endGame() {
+  clearInterval(timer);
+  clearInterval(balloonInterval);
+  document.querySelectorAll('.balloon').forEach(b => b.remove());
+
+  if(score >= 8){
+    confettiBurst();
+    upcomingBox.classList.remove('hidden');
+    upcomingList.innerHTML = '';
+    students.forEach(s=>{
+      upcomingList.innerHTML += `<p>🎂 ${s.name} — ${s.class} — ${s.birthday}</p>`;
+    });
+  }
+}
+
+balloonInterval = setInterval(createBalloon, 800);
+timer = setInterval(() => {
+  time--;
+  document.getElementById('timeLeft').innerText = time;
+  if(time <= 0) endGame();
+}, 1000);
+</script>
+</body>
+</html>
